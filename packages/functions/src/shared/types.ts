@@ -9,7 +9,7 @@
  *   LeagueMember:     PK=LEAGUE#<leagueId>      SK=MEMBER#<userId>
  *   ScoringRules:     PK=LEAGUE#<leagueId>      SK=SCORING_RULES
  *   UserPicks:        PK=LEAGUE#<leagueId>      SK=PICKS#<userId>
- *   Episode:          PK=LEAGUE#<leagueId>      SK=EPISODE#<nn>
+ *   Episode:          PK=SEASON#<season>        SK=EPISODE#<nn>  (global, not per-league)
  *   MemberScore:      PK=LEAGUE#<leagueId>      SK=SCORE#<userId>
  *   TiebreakerQs:     PK=LEAGUE#<leagueId>      SK=TIEBREAKERS
  *   TiebreakerAs:     PK=LEAGUE#<leagueId>      SK=TIEBREAKER_ANSWERS#<userId>
@@ -63,6 +63,7 @@ export interface LeagueMember {
   leagueId: string;
   userId: string;
   displayName: string;
+  teamName?: string;
   isCommissioner: boolean;
   joinedAt: string;
   // GSI-1: get leagues for a user
@@ -94,9 +95,9 @@ export interface UserPicks {
 }
 
 export interface Episode {
-  PK: string; // LEAGUE#<leagueId>
+  PK: string; // SEASON#<season>
   SK: string; // EPISODE#<nn> zero-padded (e.g., EPISODE#03)
-  leagueId: string;
+  season: number; // 23
   episodeNumber: number;
   airDate: string;
   title: string;
@@ -107,7 +108,7 @@ export interface Episode {
   eliminationTop: string[]; // chefIds (top mention, not winner)
   eliminationBottom3: string[]; // chefIds
   eliminated: string | null; // chefId of eliminated contestant
-  enteredBy: string; // userId of commissioner
+  enteredBy: string; // userId of admin
   enteredAt: string;
 }
 
@@ -138,6 +139,7 @@ export interface MemberScore {
   leagueId: string;
   userId: string;
   displayName: string;
+  teamName?: string;
   totalPoints: number;
   episodeScores: Record<string, EpisodeScore>; // keyed by episodeNumber string
   tiebreakerScore: number;
@@ -184,6 +186,7 @@ export interface SmackTalkMessage {
   leagueId: string;
   userId: string;
   displayName: string;
+  teamName?: string;
   userPictureUrl: string;
   message: string;
   createdAt: string;
@@ -223,6 +226,7 @@ export interface StandingEntry {
   rank: number;
   userId: string;
   displayName: string;
+  teamName?: string;
   totalPoints: number;
   tiebreakerScore: number;
   episodeScores: Record<string, number>;

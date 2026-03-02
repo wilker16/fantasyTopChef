@@ -52,7 +52,12 @@ export const Standings: React.FC = () => {
                     {i < 3 ? MEDALS[i] : <span className="text-gray-400">{entry.rank}</span>}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="font-medium text-gray-900">{entry.displayName}</span>
+                    {entry.teamName && (
+                      <div className="font-medium text-gray-900">{entry.teamName}</div>
+                    )}
+                    <span className={entry.teamName ? 'text-xs text-gray-500' : 'font-medium text-gray-900'}>
+                      {entry.displayName}
+                    </span>
                     {/* Episode score pills */}
                     <div className="flex flex-wrap gap-1 mt-1">
                       {Object.entries(entry.episodeScores)

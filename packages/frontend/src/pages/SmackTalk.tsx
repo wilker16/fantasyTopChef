@@ -96,7 +96,11 @@ export const SmackTalk: React.FC = () => {
                 </div>
                 <div className={`max-w-[70%] ${isMe ? 'items-end' : 'items-start'} flex flex-col`}>
                   <span className={`text-xs text-gray-400 mb-1 ${isMe ? 'text-right' : ''}`}>
-                    {isMe ? 'You' : msg.displayName}
+                    {isMe
+                      ? 'You'
+                      : msg.teamName
+                        ? `${msg.teamName} (${msg.displayName})`
+                        : msg.displayName}
                   </span>
                   <div
                     className={`rounded-2xl px-4 py-2 text-sm ${

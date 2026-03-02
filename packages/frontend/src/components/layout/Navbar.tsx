@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 
 export const Navbar: React.FC = () => {
-  const { user, signOut, isAdmin } = useAuth();
+  const { user, signOut, isAdmin, displayName } = useAuth();
   const { leagueId } = useParams();
   const navigate = useNavigate();
 
@@ -68,7 +68,7 @@ export const Navbar: React.FC = () => {
             {user && (
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 hidden sm:block">
-                  {user.username}
+                  {displayName}
                 </span>
                 <button
                   onClick={handleSignOut}

@@ -37,7 +37,6 @@ export function AppRouter() {
       {/* Commissioner / Admin routes */}
       <Route element={<ProtectedRoute requireCommissioner />}>
         <Route path="/leagues/:leagueId/manage" element={<ManageLeague />} />
-        <Route path="/leagues/:leagueId/enter-scores" element={<EnterScores />} />
         <Route path="/leagues/:leagueId/scoring-rules" element={<SetScoringRules />} />
         <Route path="/leagues/:leagueId/tiebreaker-setup" element={<SetTiebreakers />} />
       </Route>
@@ -46,6 +45,7 @@ export function AppRouter() {
       <Route element={<ProtectedRoute requireAdmin />}>
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/admin/leagues/create" element={<CreateLeague />} />
+        <Route path="/admin/enter-scores" element={<EnterScores />} />
       </Route>
     </Routes>
   );

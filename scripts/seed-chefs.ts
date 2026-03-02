@@ -35,40 +35,41 @@ const chefsData: ChefInput[] = JSON.parse(
   readFileSync(join(__dirname, '../data/season23-chefs.json'), 'utf-8')
 );
 
-let seeded = 0;
-let errors = 0;
+async function main() {
+  let seeded = 0;
+  let errors = 0;
 
-for (const chef of chefsData) {
-  try {
-    await ddb.send(
-      new PutCommand({
-        TableName: TABLE_NAME,
-        Item: {
-          PK: `CHEF#${chef.chefId}`,
-          SK: 'METADATA',
-          chefId: chef.chefId,
-          name: chef.name,
-          hometown: chef.hometown,
-          season: chef.season,
-          photoS3Key: chef.photoS3Key,
-          eliminated: chef.eliminated,
-          eliminatedEpisode: chef.eliminatedEpisode,
-          createdAt: new Date().toISOString(),
-          // GSI-3 keys for listing by season
-          GSI3_PK: chef.season,
-          GSI3_SK: chef.chefId,
-        },
-        // Don't overwrite if already exists (use ConditionExpression to protect)
-        // Remove this condition if you want to force-update:
-        // ConditionExpression: 'attribute_not_exists(PK)',
-      })
-    );
-    console.log(`✓ Seeded: ${chef.name}`);
-    seeded++;
-  } catch (err) {
-    console.error(`✗ Failed: ${chef.name}`, err);
-    errors++;
+  for (const chef of chefsData) {
+    try {
+      await ddb.send(
+        new PutCommand({
+          TableName: TABLE_NAME,
+          Item: {
+            PK: `CHEF#${chef.chefId}`,
+            SK: 'METADATA',
+            chefId: chef.chefId,
+            name: chef.name,
+            hometown: chef.hometown,
+            season: chef.season,
+            photoS3Key: chef.photoS3Key,
+            eliminated: chef.eliminated,
+            eliminatedEpisode: chef.eliminatedEpisode,
+            createdAt: new Date().toISOString(),
+            // GSI-3 keys for listing by season
+            GSI3_PK: chef.season,
+            GSI3_SK: chef.chefId,
+          },
+        })
+      );
+      console.log(`✓ Seeded: ${chef.name}`);
+      seeded++;
+    } catch (err) {
+      console.error(`✗ Failed: ${chef.name}`, err);
+      errors++;
+    }
   }
+
+  console.log(`\nDone. Seeded: ${seeded}, Errors: ${errors}`);
 }
 
-console.log(`\nDone. Seeded: ${seeded}, Errors: ${errors}`);
+main();

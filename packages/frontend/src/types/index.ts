@@ -81,6 +81,7 @@ export interface StandingEntry {
   rank: number;
   userId: string;
   displayName: string;
+  teamName?: string;
   totalPoints: number;
   tiebreakerScore: number;
   episodeScores: Record<string, number>;
@@ -88,7 +89,7 @@ export interface StandingEntry {
 }
 
 export interface EpisodePublic {
-  leagueId: string;
+  season: number;
   episodeNumber: number;
   airDate: string;
   title: string;
@@ -122,6 +123,7 @@ export interface ChatMessage {
   leagueId: string;
   userId: string;
   displayName: string;
+  teamName?: string;
   userPictureUrl: string;
   message: string;
   createdAt: string;

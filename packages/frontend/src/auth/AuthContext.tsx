@@ -12,6 +12,7 @@ interface AuthState {
   idToken: string | null;
   isLoading: boolean;
   isAdmin: boolean;
+  displayName: string;
   signIn: () => void;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -24,6 +25,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [idToken, setIdToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [displayName, setDisplayName] = useState('');
 
   const loadSession = useCallback(async () => {
     try {
@@ -32,14 +34,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const token = session.tokens?.idToken?.toString() ?? null;
       const payload = session.tokens?.idToken?.payload;
       const adminClaim = payload?.['custom:isAdmin'];
+      const name = (payload?.['name'] as string | undefined)?.trim()
+        ?? (payload?.['email'] as string | undefined)
+        ?? currentUser.username;
 
       setUser(currentUser);
       setIdToken(token);
       setIsAdmin(adminClaim === 'true' || adminClaim === true);
+      setDisplayName(name);
     } catch {
       setUser(null);
       setIdToken(null);
       setIsAdmin(false);
+      setDisplayName('');
     } finally {
       setIsLoading(false);
     }
@@ -59,6 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setIdToken(null);
     setIsAdmin(false);
+    setDisplayName('');
   };
 
   return (
@@ -68,6 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         idToken,
         isLoading,
         isAdmin,
+        displayName,
         signIn: handleSignIn,
         signOut: handleSignOut,
         refreshSession: loadSession,

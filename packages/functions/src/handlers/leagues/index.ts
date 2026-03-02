@@ -189,6 +189,33 @@ export const handler = async (
       return ok({ ...(lgResult.Item as League), isCommissioner: member?.isCommissioner ?? false });
     }
 
+    // GET /api/v1/leagues/{leagueId}/members/me  and  PUT /api/v1/leagues/{leagueId}/members/me
+    const membersMeMatch = path.match(/^\/api\/v1\/leagues\/([^/]+)\/members\/me$/);
+    if (membersMeMatch) {
+      const leagueId = membersMeMatch[1];
+
+      if (method === 'GET') {
+        const result = await ddb.send(
+          new GetCommand({ TableName: TABLE_NAME, Key: { PK: `LEAGUE#${leagueId}`, SK: `MEMBER#${userId}` } })
+        );
+        if (!result.Item) return notFound('Not a member of this league');
+        return ok(result.Item);
+      }
+
+      if (method === 'PUT') {
+        const body = parseBody<{ teamName: string }>(event);
+        if (!body.teamName?.trim()) return badRequest('teamName is required');
+        const teamName = body.teamName.trim().slice(0, 50);
+        await ddb.send(new UpdateCommand({
+          TableName: TABLE_NAME,
+          Key: { PK: `LEAGUE#${leagueId}`, SK: `MEMBER#${userId}` },
+          UpdateExpression: 'SET teamName = :teamName',
+          ExpressionAttributeValues: { ':teamName': teamName },
+        }));
+        return ok({ teamName });
+      }
+    }
+
     // GET /api/v1/leagues/{leagueId}/members
     const membersMatch = path.match(/^\/api\/v1\/leagues\/([^/]+)\/members$/);
     if (membersMatch && method === 'GET') {

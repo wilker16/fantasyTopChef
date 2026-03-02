@@ -7,7 +7,7 @@ import { ulid } from 'ulid';
 import { ddb, TABLE_NAME } from '../../shared/dynamodb';
 import { ok, created, badRequest, notFound, internalError } from '../../shared/response';
 import { getAuthContext, parseBody } from '../../shared/auth';
-import type { SmackTalkMessage, User } from '../../shared/types';
+import type { SmackTalkMessage, LeagueMember, User } from '../../shared/types';
 
 const MAX_MESSAGE_LENGTH = 500;
 
@@ -60,11 +60,13 @@ export const handler = async (
         return badRequest(`Message must be ${MAX_MESSAGE_LENGTH} characters or less`);
       }
 
-      // Get user's profile picture
-      const userResult = await ddb.send(
-        new GetCommand({ TableName: TABLE_NAME, Key: { PK: `USER#${userId}`, SK: 'METADATA' } })
-      );
+      // Get user profile and league member (for teamName) in parallel
+      const [userResult, memberResult] = await Promise.all([
+        ddb.send(new GetCommand({ TableName: TABLE_NAME, Key: { PK: `USER#${userId}`, SK: 'METADATA' } })),
+        ddb.send(new GetCommand({ TableName: TABLE_NAME, Key: { PK: `LEAGUE#${leagueId}`, SK: `MEMBER#${userId}` } })),
+      ]);
       const user = userResult.Item as User | undefined;
+      const member = memberResult.Item as LeagueMember | undefined;
 
       const now = Date.now();
       const messageId = ulid();
@@ -75,6 +77,7 @@ export const handler = async (
         leagueId,
         userId,
         displayName,
+        teamName: member?.teamName,
         userPictureUrl: user?.googlePictureUrl ?? '',
         message: body.message.trim(),
         createdAt: new Date(now).toISOString(),

@@ -49,7 +49,7 @@ export class ApiStack extends cdk.Stack {
     assetsBucket.grantReadWrite(lambdaRole);
 
     // Helper to create a Lambda function pointing to the functions package build
-    const functionsDistPath = path.join(__dirname, '../../../../functions/dist');
+    const functionsDistPath = path.join(__dirname, '../../../functions/dist');
 
     const createLambda = (name: string, handler: string, description: string): lambda.Function => {
       const fn = new lambda.Function(this, name, {

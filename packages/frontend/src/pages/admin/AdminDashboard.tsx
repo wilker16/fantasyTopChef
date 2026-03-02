@@ -21,11 +21,21 @@ export const AdminDashboard: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 py-8">
+        <div className="mb-4">
+          <Link to="/dashboard" className="text-sm text-gray-500 hover:text-gray-700">
+            ← Back to Dashboard
+          </Link>
+        </div>
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-          <Link to="/admin/leagues/create" className="btn-primary">
-            Create League
-          </Link>
+          <div className="flex gap-2">
+            <Link to="/admin/enter-scores" className="btn-secondary">
+              Enter Episode Scores
+            </Link>
+            <Link to="/admin/leagues/create" className="btn-primary">
+              Create League
+            </Link>
+          </div>
         </div>
 
         <div className="card mb-6">

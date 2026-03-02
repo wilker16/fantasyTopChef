@@ -36,6 +36,7 @@ export const handler = async (
         rank: i + 1,
         userId: s.userId,
         displayName: s.displayName,
+        teamName: s.teamName,
         totalPoints: s.totalPoints,
         tiebreakerScore: s.tiebreakerScore,
         episodeScores: Object.fromEntries(

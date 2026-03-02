@@ -1,7 +1,8 @@
-import { PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb, TABLE_NAME } from './dynamodb';
 import type {
   Episode,
+  LeagueMember,
   ScoringRules,
   UserPicks,
   MemberScore,
@@ -10,6 +11,8 @@ import type {
   ScoringCategory,
 } from './types';
 
+const SEASON = 23;
+
 /**
  * After episode results are entered or updated, recalculate scores
  * for ALL members of the league and persist them.
@@ -17,21 +20,28 @@ import type {
 export const recalculateLeagueScores = async (leagueId: string): Promise<void> => {
   const pk = `LEAGUE#${leagueId}`;
 
-  // 1. Load all items for this league in a single Query
-  const leagueItems = await ddb.send(
-    new QueryCommand({
+  // 1. Load all items for this league + global episodes in parallel
+  const [leagueResult, episodeResult] = await Promise.all([
+    ddb.send(new QueryCommand({
       TableName: TABLE_NAME,
       KeyConditionExpression: 'PK = :pk',
       ExpressionAttributeValues: { ':pk': pk },
-    })
-  );
+    })),
+    ddb.send(new QueryCommand({
+      TableName: TABLE_NAME,
+      KeyConditionExpression: 'PK = :pk AND begins_with(SK, :prefix)',
+      ExpressionAttributeValues: { ':pk': `SEASON#${SEASON}`, ':prefix': 'EPISODE#' },
+      ScanIndexForward: true,
+    })),
+  ]);
 
-  const items = leagueItems.Items ?? [];
+  const items = leagueResult.Items ?? [];
+  const episodes = (episodeResult.Items ?? []) as Episode[];
 
-  // 2. Extract the data we need
+  // 2. Extract the data we need from league items
   const scoringRulesItem = items.find((i) => i.SK === 'SCORING_RULES') as ScoringRules | undefined;
-  const episodes = items.filter((i) => i.SK.startsWith('EPISODE#')) as Episode[];
   const memberPicks = items.filter((i) => i.SK.startsWith('PICKS#')) as UserPicks[];
+  const members = items.filter((i) => i.SK.startsWith('MEMBER#')) as LeagueMember[];
   const existingScores = items.filter((i) => i.SK.startsWith('SCORE#')) as MemberScore[];
 
   if (!scoringRulesItem) {
@@ -46,12 +56,14 @@ export const recalculateLeagueScores = async (leagueId: string): Promise<void> =
 
   for (const picks of memberPicks) {
     const existing = existingScores.find((s) => s.SK === `SCORE#${picks.userId}`);
+    const member = members.find((m) => m.SK === `MEMBER#${picks.userId}`);
     scoreMap[picks.userId] = {
       PK: pk,
       SK: `SCORE#${picks.userId}`,
       leagueId,
       userId: picks.userId,
-      displayName: existing?.displayName ?? picks.userId,
+      displayName: member?.displayName ?? existing?.displayName ?? picks.userId,
+      teamName: member?.teamName,
       totalPoints: 0,
       episodeScores: {},
       tiebreakerScore: existing?.tiebreakerScore ?? 0,
@@ -101,16 +113,28 @@ export const recalculateLeagueScores = async (leagueId: string): Promise<void> =
       GSI2_PK: pk,
       GSI2_SK: score.totalPoints,
     };
-    return ddb.send(
-      new PutCommand({
-        TableName: TABLE_NAME,
-        Item: item,
-      })
-    );
+    return ddb.send(new PutCommand({ TableName: TABLE_NAME, Item: item }));
   });
 
   await Promise.all(writes);
   console.log(`Recalculated scores for ${writes.length} members in league ${leagueId}`);
+};
+
+/**
+ * Recalculate scores for ALL leagues (called after global episode changes).
+ */
+export const recalculateAllLeagues = async (): Promise<void> => {
+  const result = await ddb.send(
+    new ScanCommand({
+      TableName: TABLE_NAME,
+      FilterExpression: 'SK = :sk AND begins_with(PK, :prefix)',
+      ExpressionAttributeValues: { ':sk': 'METADATA', ':prefix': 'LEAGUE#' },
+      ProjectionExpression: 'leagueId',
+    })
+  );
+  const leagues = result.Items ?? [];
+  await Promise.all(leagues.map((l) => recalculateLeagueScores(l.leagueId as string)));
+  console.log(`Recalculated scores for ${leagues.length} league(s)`);
 };
 
 /**

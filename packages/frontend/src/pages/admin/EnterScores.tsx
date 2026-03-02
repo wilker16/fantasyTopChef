@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { chefsApi } from '../../api/chefs';
-import { scoringApi } from '../../api/scoring';
+import { adminEpisodesApi } from '../../api/scoring';
 import { Navbar } from '../../components/layout/Navbar';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import type { ChefPublic, EpisodePublic } from '../../types';
@@ -33,7 +33,6 @@ const DEFAULT_FORM = {
 };
 
 export const EnterScores: React.FC = () => {
-  const { leagueId } = useParams<{ leagueId: string }>();
   const [chefs, setChefs] = useState<ChefPublic[]>([]);
   const [episodes, setEpisodes] = useState<EpisodePublic[]>([]);
   const [form, setForm] = useState(DEFAULT_FORM);
@@ -43,8 +42,7 @@ export const EnterScores: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!leagueId) return;
-    Promise.all([chefsApi.list(), scoringApi.getEpisodes(leagueId)])
+    Promise.all([chefsApi.list(), adminEpisodesApi.list()])
       .then(([c, e]) => {
         setChefs(c);
         setEpisodes(e);
@@ -52,7 +50,7 @@ export const EnterScores: React.FC = () => {
         setForm((f) => ({ ...f, episodeNumber: (e.length ?? 0) + 1 }));
       })
       .finally(() => setIsLoading(false));
-  }, [leagueId]);
+  }, []);
 
   const toggleChef = (cat: Category, chefId: string) => {
     setForm((prev) => {
@@ -69,25 +67,24 @@ export const EnterScores: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!leagueId) return;
     setIsSaving(true);
     setError(null);
     try {
       const isExisting = episodes.some((ep) => ep.episodeNumber === form.episodeNumber);
       if (isExisting) {
-        await scoringApi.updateEpisode(leagueId, form.episodeNumber, {
+        await adminEpisodesApi.update(form.episodeNumber, {
           ...form,
           eliminated: form.eliminated || null,
         });
       } else {
-        await scoringApi.enterEpisode(leagueId, {
+        await adminEpisodesApi.create({
           ...form,
           eliminated: form.eliminated || null,
         });
       }
       setSuccess(true);
       // Reload episodes
-      scoringApi.getEpisodes(leagueId).then(setEpisodes);
+      adminEpisodesApi.list().then(setEpisodes);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to save episode');
     } finally {
@@ -119,6 +116,11 @@ export const EnterScores: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <main className="max-w-3xl mx-auto px-4 py-8">
+        <div className="mb-4">
+          <Link to="/admin" className="text-sm text-gray-500 hover:text-gray-700">
+            ← Back to Admin
+          </Link>
+        </div>
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Enter Episode Results</h1>
 
         {/* Past episodes list */}

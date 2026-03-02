@@ -2,12 +2,16 @@ import type {
   APIGatewayProxyEventV2WithJWTAuthorizer,
   APIGatewayProxyResultV2,
 } from 'aws-lambda';
-import { GetCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, PutCommand, QueryCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb, TABLE_NAME } from '../../shared/dynamodb';
 import { ok, created, badRequest, forbidden, notFound, internalError } from '../../shared/response';
 import { getAuthContext, parseBody } from '../../shared/auth';
-import { photoUrl } from '../../shared/scoring';
-import type { User, Chef } from '../../shared/types';
+import { photoUrl, recalculateAllLeagues } from '../../shared/scoring';
+import type { Episode, User, Chef } from '../../shared/types';
+
+const SEASON = 23;
+const SEASON_PK = `SEASON#${SEASON}`;
+const episodeSK = (num: number): string => `EPISODE#${String(num).padStart(2, '0')}`;
 
 const requireAdmin = async (userId: string): Promise<boolean> => {
   const result = await ddb.send(
@@ -120,6 +124,109 @@ export const handler = async (
 
       await ddb.send(new PutCommand({ TableName: TABLE_NAME, Item: updated }));
       return ok({ ...updated, photoUrl: photoUrl(updated.photoS3Key) });
+    }
+
+    // GET /api/v1/admin/episodes
+    if (path === '/api/v1/admin/episodes' && method === 'GET') {
+      const result = await ddb.send(
+        new QueryCommand({
+          TableName: TABLE_NAME,
+          KeyConditionExpression: 'PK = :pk AND begins_with(SK, :prefix)',
+          ExpressionAttributeValues: { ':pk': SEASON_PK, ':prefix': 'EPISODE#' },
+          ScanIndexForward: true,
+        })
+      );
+      return ok(result.Items ?? []);
+    }
+
+    // POST /api/v1/admin/episodes
+    if (path === '/api/v1/admin/episodes' && method === 'POST') {
+      const body = parseBody<{
+        episodeNumber: number;
+        airDate: string;
+        title?: string;
+        quickfireWinner?: string[];
+        quickfireTop?: string[];
+        quickfireBottom3?: string[];
+        eliminationWinner?: string[];
+        eliminationTop?: string[];
+        eliminationBottom3?: string[];
+        eliminated?: string | null;
+      }>(event);
+
+      if (!body.episodeNumber || !body.airDate) {
+        return badRequest('episodeNumber and airDate are required');
+      }
+
+      const now = new Date().toISOString();
+      const episode: Episode = {
+        PK: SEASON_PK,
+        SK: episodeSK(body.episodeNumber),
+        season: SEASON,
+        episodeNumber: body.episodeNumber,
+        airDate: body.airDate,
+        title: body.title ?? `Episode ${body.episodeNumber}`,
+        quickfireWinner: body.quickfireWinner ?? [],
+        quickfireTop: body.quickfireTop ?? [],
+        quickfireBottom3: body.quickfireBottom3 ?? [],
+        eliminationWinner: body.eliminationWinner ?? [],
+        eliminationTop: body.eliminationTop ?? [],
+        eliminationBottom3: body.eliminationBottom3 ?? [],
+        eliminated: body.eliminated ?? null,
+        enteredBy: userId,
+        enteredAt: now,
+      };
+
+      await ddb.send(new PutCommand({ TableName: TABLE_NAME, Item: episode }));
+
+      if (body.eliminated) {
+        await ddb.send(new UpdateCommand({
+          TableName: TABLE_NAME,
+          Key: { PK: `CHEF#${body.eliminated}`, SK: 'METADATA' },
+          UpdateExpression: 'SET eliminated = :t, eliminatedEpisode = :ep',
+          ExpressionAttributeValues: { ':t': true, ':ep': body.episodeNumber },
+        }));
+      }
+
+      await recalculateAllLeagues();
+      return created(episode);
+    }
+
+    // PUT /api/v1/admin/episodes/{episodeNum}
+    const adminEpMatch = path.match(/^\/api\/v1\/admin\/episodes\/(\d+)$/);
+    if (adminEpMatch && method === 'PUT') {
+      const epNum = parseInt(adminEpMatch[1], 10);
+      const body = parseBody<Partial<Episode>>(event);
+
+      const existing = await ddb.send(
+        new GetCommand({ TableName: TABLE_NAME, Key: { PK: SEASON_PK, SK: episodeSK(epNum) } })
+      );
+      if (!existing.Item) return notFound('Episode not found');
+
+      const updated: Episode = {
+        ...(existing.Item as Episode),
+        ...body,
+        PK: SEASON_PK,
+        SK: episodeSK(epNum),
+        season: SEASON,
+        episodeNumber: epNum,
+        enteredBy: userId,
+        enteredAt: new Date().toISOString(),
+      };
+
+      await ddb.send(new PutCommand({ TableName: TABLE_NAME, Item: updated }));
+
+      if (updated.eliminated && updated.eliminated !== (existing.Item as Episode).eliminated) {
+        await ddb.send(new UpdateCommand({
+          TableName: TABLE_NAME,
+          Key: { PK: `CHEF#${updated.eliminated}`, SK: 'METADATA' },
+          UpdateExpression: 'SET eliminated = :t, eliminatedEpisode = :ep',
+          ExpressionAttributeValues: { ':t': true, ':ep': epNum },
+        }));
+      }
+
+      await recalculateAllLeagues();
+      return ok(updated);
     }
 
     return notFound('Route not found');
