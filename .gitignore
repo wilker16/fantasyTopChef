@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+cdk.out/
+packages/functions/dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# AWS CDK
+cdk.context.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Chef photos (uploaded separately; don't commit large binaries)
+data/chef-photos/raw/
+data/chef-photos/processed/

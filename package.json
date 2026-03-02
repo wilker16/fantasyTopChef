@@ -1,0 +1,28 @@
+{
+  "name": "top-chef-fantasy",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/frontend",
+    "packages/functions",
+    "packages/infrastructure"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=packages/frontend",
+    "build:frontend": "npm run build --workspace=packages/frontend",
+    "build:functions": "npm run build --workspace=packages/functions",
+    "deploy": "npm run deploy --workspace=packages/infrastructure",
+    "deploy:all": "npm run deploy:all --workspace=packages/infrastructure",
+    "synth": "npm run synth --workspace=packages/infrastructure",
+    "seed": "tsx scripts/seed-chefs.ts",
+    "upload-photos": "tsx scripts/upload-chef-photos.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

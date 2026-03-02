@@ -1,0 +1,137 @@
+[
+  {
+    "chefId": "alisha-elenz",
+    "name": "Alisha Elenz",
+    "hometown": "Chicago, IL",
+    "season": 23,
+    "photoS3Key": "chefs/season23/alisha-elenz.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "ashley-abodeely",
+    "name": "Ashley Abodeely",
+    "hometown": "Providence, RI",
+    "season": 23,
+    "photoS3Key": "chefs/season23/ashley-abodeely.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "bok-kyung-byun",
+    "name": "Bok Kyung Byun",
+    "hometown": "Seoul, South Korea",
+    "season": 23,
+    "photoS3Key": "chefs/season23/bok-kyung-byun.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "charly-pierre",
+    "name": "Charly Pierre",
+    "hometown": "Lauderhill, FL",
+    "season": 23,
+    "photoS3Key": "chefs/season23/charly-pierre.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "chole-beriau",
+    "name": "Chloe Beriau",
+    "hometown": "Portland, ME",
+    "season": 23,
+    "photoS3Key": "chefs/season23/chloe-beriau.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "dan-shi",
+    "name": "Dan Shi",
+    "hometown": "New York, NY",
+    "season": 23,
+    "photoS3Key": "chefs/season23/dan-shi.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "danny-garcia",
+    "name": "Danny Garcia",
+    "hometown": "Miami, FL",
+    "season": 23,
+    "photoS3Key": "chefs/season23/danny-garcia.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "de-andre-davis",
+    "name": "De'Andre Davis",
+    "hometown": "Los Angeles, CA",
+    "season": 23,
+    "photoS3Key": "chefs/season23/de-andre-davis.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "drew-curren",
+    "name": "Drew Curren",
+    "hometown": "Austin, TX",
+    "season": 23,
+    "photoS3Key": "chefs/season23/drew-curren.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "katianna-hong",
+    "name": "Katianna Hong",
+    "hometown": "Los Angeles, CA",
+    "season": 23,
+    "photoS3Key": "chefs/season23/katianna-hong.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "laura-ozyilmaz",
+    "name": "Laura Ozyilmaz",
+    "hometown": "San Francisco, CA",
+    "season": 23,
+    "photoS3Key": "chefs/season23/laura-ozyilmaz.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "massimo-piedimonte",
+    "name": "Massimo Piedimonte",
+    "hometown": "Montreal, Canada",
+    "season": 23,
+    "photoS3Key": "chefs/season23/massimo-piedimonte.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "mimi-weissenborn",
+    "name": "Mimi Weissenborn",
+    "hometown": "New York, NY",
+    "season": 23,
+    "photoS3Key": "chefs/season23/mimi-weissenborn.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "rasika-venkatesa",
+    "name": "Rasika Venkatesa",
+    "hometown": "Chicago, IL",
+    "season": 23,
+    "photoS3Key": "chefs/season23/rasika-venkatesa.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  },
+  {
+    "chefId": "soo-ahn",
+    "name": "Soo Ahn",
+    "hometown": "Los Angeles, CA",
+    "season": 23,
+    "photoS3Key": "chefs/season23/soo-ahn.webp",
+    "eliminated": false,
+    "eliminatedEpisode": null
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "name": "@top-chef-fantasy/infrastructure",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy TopChefFantasyStack",
+    "deploy:all": "cdk deploy --all --require-approval never",
+    "diff": "cdk diff",
+    "destroy": "cdk destroy --all"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.178.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.5",
+    "aws-cdk": "^2.178.0",
+    "typescript": "^5.7.3"
+  }
+}
