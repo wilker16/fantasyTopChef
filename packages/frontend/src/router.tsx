@@ -13,6 +13,7 @@ import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { CreateLeague } from './pages/admin/CreateLeague';
 import { ManageLeague } from './pages/admin/ManageLeague';
 import { EnterScores } from './pages/admin/EnterScores';
+import { EpisodeRecap } from './pages/admin/EpisodeRecap';
 import { SetScoringRules } from './pages/admin/SetScoringRules';
 import { SetTiebreakers } from './pages/admin/SetTiebreakers';
 
@@ -37,6 +38,7 @@ export function AppRouter() {
       {/* Commissioner / Admin routes */}
       <Route element={<ProtectedRoute requireCommissioner />}>
         <Route path="/leagues/:leagueId/manage" element={<ManageLeague />} />
+        <Route path="/leagues/:leagueId/recap" element={<EpisodeRecap />} />
         <Route path="/leagues/:leagueId/scoring-rules" element={<SetScoringRules />} />
         <Route path="/leagues/:leagueId/tiebreaker-setup" element={<SetTiebreakers />} />
       </Route>

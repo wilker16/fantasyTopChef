@@ -7,7 +7,7 @@ import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import type { LeaguePublic } from '../types';
 
 export const Dashboard: React.FC = () => {
-  const { user, isAdmin } = useAuth();
+  const { displayName, isAdmin } = useAuth();
   const [leagues, setLeagues] = useState<LeaguePublic[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -22,23 +22,38 @@ export const Dashboard: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
+      <main className="max-w-4xl mx-auto px-4 py-10">
+
+        {/* Page header */}
+        <div className="flex items-end justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">My Leagues</h1>
-            <p className="text-gray-500 mt-1">Welcome back, {user?.username}!</p>
+            <p
+              style={{
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--brand)',
+                marginBottom: '0.4rem',
+              }}
+            >
+              Welcome back, {displayName}
+            </p>
+            <h1 className="font-display font-semibold" style={{ fontSize: '2rem', letterSpacing: '-0.035em', color: 'var(--ink)', lineHeight: 1.1 }}>
+              My Leagues
+            </h1>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 mb-1">
             <button
               onClick={() => navigate('/leagues/join')}
-              className="btn-secondary text-sm"
+              className="btn-secondary"
             >
               Join League
             </button>
             {isAdmin && (
-              <Link to="/admin/leagues/create" className="btn-primary text-sm">
+              <Link to="/admin/leagues/create" className="btn-primary">
                 Create League
               </Link>
             )}
@@ -46,49 +61,112 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {isLoading && <LoadingSpinner />}
-        {error && <p className="text-red-500">{error}</p>}
+        {error && (
+          <div
+            className="card"
+            style={{ borderColor: '#fecaca', background: '#fef2f2', color: '#b91c1c', fontSize: '0.875rem' }}
+          >
+            {error}
+          </div>
+        )}
 
+        {/* Empty state */}
         {!isLoading && leagues.length === 0 && (
-          <div className="card text-center py-12">
-            <div className="text-5xl mb-4">🍴</div>
-            <h2 className="text-lg font-semibold text-gray-700 mb-2">No leagues yet</h2>
-            <p className="text-gray-500 mb-4">Join a league with an invite code to get started.</p>
+          <div className="card text-center py-16">
+            <div
+              style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '14px',
+                background: '#fef7ee',
+                border: '1px solid #fbd7af',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '1.5rem',
+                margin: '0 auto 1.25rem',
+              }}
+            >
+              🍴
+            </div>
+            <h2
+              className="font-display font-semibold"
+              style={{ fontSize: '1.25rem', letterSpacing: '-0.025em', color: 'var(--ink)', marginBottom: '0.5rem' }}
+            >
+              No leagues yet
+            </h2>
+            <p style={{ color: 'var(--ink-muted)', fontSize: '0.9375rem', marginBottom: '1.5rem' }}>
+              Join a league with an invite code to get started.
+            </p>
             <button onClick={() => navigate('/leagues/join')} className="btn-primary">
               Join a League
             </button>
           </div>
         )}
 
+        {/* League grid */}
         <div className="grid gap-4 sm:grid-cols-2">
           {leagues.map((league) => (
             <Link
               key={league.leagueId}
               to={`/leagues/${league.leagueId}/standings`}
-              className="card hover:shadow-md transition-shadow group"
+              className="card-interactive"
+              style={{ textDecoration: 'none', display: 'block' }}
             >
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h3 className="font-semibold text-gray-900 group-hover:text-brand-600 transition-colors">
+                  <h3
+                    className="font-display font-semibold"
+                    style={{ fontSize: '1.125rem', letterSpacing: '-0.025em', color: 'var(--ink)', lineHeight: 1.25 }}
+                  >
                     {league.name}
                   </h3>
-                  <p className="text-sm text-gray-500 mt-0.5">Season {league.season}</p>
+                  <p style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)', marginTop: '2px' }}>
+                    Season {league.season}
+                  </p>
                 </div>
                 {league.isCommissioner && (
-                  <span className="badge badge-blue">Commissioner</span>
+                  <span className="badge-orange shrink-0">Commissioner</span>
                 )}
               </div>
-              <div className="mt-4 flex items-center gap-4 text-sm text-gray-500">
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  fontSize: '0.8125rem',
+                  color: 'var(--ink-muted)',
+                }}
+              >
                 <span>
-                  Pick deadline:{' '}
-                  <span className="text-gray-700">
-                    {new Date(league.pickDeadline).toLocaleDateString()}
+                  Picks due{' '}
+                  <span style={{ color: 'var(--ink-soft)', fontWeight: 500 }}>
+                    {new Date(league.pickDeadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </span>
                 </span>
-                <span
-                  className={`badge ${league.isActive ? 'badge-green' : 'badge-red'}`}
-                >
+                <span className={league.isActive ? 'badge-green' : 'badge-red'}>
                   {league.isActive ? 'Active' : 'Ended'}
                 </span>
+              </div>
+
+              {/* Arrow indicator */}
+              <div
+                style={{
+                  marginTop: '1.25rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  color: 'var(--brand)',
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                View standings
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M2.5 7h9M7.5 3.5L11 7l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </div>
             </Link>
           ))}

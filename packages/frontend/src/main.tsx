@@ -15,7 +15,7 @@ Amplify.configure({
           domain: import.meta.env.VITE_COGNITO_DOMAIN,
           scopes: ['openid', 'email', 'profile'],
           redirectSignIn: [window.location.origin + '/auth/callback'],
-          redirectSignOut: [window.location.origin + '/'],
+          redirectSignOut: [window.location.origin],
           responseType: 'code',
         },
       },

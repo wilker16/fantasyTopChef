@@ -216,6 +216,22 @@ export const handler = async (
       }
     }
 
+    // PUT /api/v1/leagues/{leagueId}/members/{userId} — commissioner/admin: toggle hasPaid
+    const memberUpdateMatch = path.match(/^\/api\/v1\/leagues\/([^/]+)\/members\/([^/]+)$/);
+    if (memberUpdateMatch && method === 'PUT') {
+      const leagueId = memberUpdateMatch[1];
+      const targetUserId = memberUpdateMatch[2];
+      if (!(await isCommissionerOrAdmin(leagueId, userId))) return forbidden('Commissioner or admin only');
+      const body = parseBody<{ hasPaid: boolean }>(event);
+      await ddb.send(new UpdateCommand({
+        TableName: TABLE_NAME,
+        Key: { PK: `LEAGUE#${leagueId}`, SK: `MEMBER#${targetUserId}` },
+        UpdateExpression: 'SET hasPaid = :hasPaid',
+        ExpressionAttributeValues: { ':hasPaid': body.hasPaid === true },
+      }));
+      return ok({ userId: targetUserId, hasPaid: body.hasPaid === true });
+    }
+
     // GET /api/v1/leagues/{leagueId}/members
     const membersMatch = path.match(/^\/api\/v1\/leagues\/([^/]+)\/members$/);
     if (membersMatch && method === 'GET') {
@@ -253,6 +269,23 @@ export const handler = async (
       ]);
 
       return ok({ inviteCode: newCode });
+    }
+
+    // PUT /api/v1/leagues/{leagueId}/episodes/{episodeNum}/recap — commissioner/admin
+    const episodeRecapMatch = path.match(/^\/api\/v1\/leagues\/([^/]+)\/episodes\/(\d+)\/recap$/);
+    if (episodeRecapMatch && method === 'PUT') {
+      const leagueId = episodeRecapMatch[1];
+      const episodeNum = parseInt(episodeRecapMatch[2], 10);
+      if (!(await isCommissionerOrAdmin(leagueId, userId))) return forbidden('Commissioner or admin only');
+      const body = parseBody<{ recap: string }>(event);
+      const sk = `EPISODE#${String(episodeNum).padStart(2, '0')}`;
+      await ddb.send(new UpdateCommand({
+        TableName: TABLE_NAME,
+        Key: { PK: 'SEASON#23', SK: sk },
+        UpdateExpression: 'SET recap = :recap',
+        ExpressionAttributeValues: { ':recap': body.recap ?? '' },
+      }));
+      return ok({ episodeNumber: episodeNum, recap: body.recap ?? '' });
     }
 
     // GET /api/v1/leagues/{leagueId}/scoring-rules

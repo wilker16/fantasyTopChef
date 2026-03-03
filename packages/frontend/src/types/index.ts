@@ -100,6 +100,7 @@ export interface EpisodePublic {
   eliminationTop: string[];
   eliminationBottom3: string[];
   eliminated: string | null;
+  recap?: string;
 }
 
 export type TiebreakerQuestionType = 'chef_pick' | 'number' | 'free_text';

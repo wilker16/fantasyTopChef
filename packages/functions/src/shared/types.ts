@@ -64,6 +64,7 @@ export interface LeagueMember {
   userId: string;
   displayName: string;
   teamName?: string;
+  hasPaid?: boolean;
   isCommissioner: boolean;
   joinedAt: string;
   // GSI-1: get leagues for a user
@@ -108,6 +109,7 @@ export interface Episode {
   eliminationTop: string[]; // chefIds (top mention, not winner)
   eliminationBottom3: string[]; // chefIds
   eliminated: string | null; // chefId of eliminated contestant
+  recap?: string; // optional episode blog recap written by admin
   enteredBy: string; // userId of admin
   enteredAt: string;
 }

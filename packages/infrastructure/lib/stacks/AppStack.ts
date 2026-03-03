@@ -324,6 +324,7 @@ export class AppStack extends cdk.Stack {
     addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/members',           leaguesLambda);
     addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/members/me',        leaguesLambda);
     addRoute(apigatewayv2.HttpMethod.PUT,  '/api/v1/leagues/{leagueId}/members/me',        leaguesLambda);
+    addRoute(apigatewayv2.HttpMethod.PUT,  '/api/v1/leagues/{leagueId}/members/{userId}',  leaguesLambda);
     addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/scoring-rules',     leaguesLambda);
     addRoute(apigatewayv2.HttpMethod.PUT,  '/api/v1/leagues/{leagueId}/scoring-rules',     leaguesLambda);
 
@@ -333,8 +334,9 @@ export class AppStack extends cdk.Stack {
     addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/picks/all',         picksLambda);
 
     // Episodes (read-only per-league; writes are admin-only via /admin/episodes)
-    addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/episodes',                  episodesLambda);
-    addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/episodes/{episodeNum}',      episodesLambda);
+    addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/episodes',                        episodesLambda);
+    addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/episodes/{episodeNum}',            episodesLambda);
+    addRoute(apigatewayv2.HttpMethod.PUT,  '/api/v1/leagues/{leagueId}/episodes/{episodeNum}/recap',      leaguesLambda);
 
     // Standings
     addRoute(apigatewayv2.HttpMethod.GET,  '/api/v1/leagues/{leagueId}/standings',                 standingsLambda);
